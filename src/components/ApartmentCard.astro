@@ -1,0 +1,60 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import apartments from '../data.json'
+
+type Props = HTMLAttributes<'div'> & {
+    apartment: (typeof apartments)[number];
+};
+
+const { apartment, ...props } = Astro.props;
+---
+
+<Card {...props} class="flex flex-col">
+    <CardHeader>
+        <CardTitle>{apartment.codeName}</CardTitle>
+        <CardDescription>{apartment.title}</CardDescription>
+    </CardHeader>
+    <CardContent class="flex-grow">
+        <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+                <p class="font-bold">Price:</p>
+                <p>{apartment.price ? `${apartment.price} PLN` : 'N/A'}</p>
+            </div>
+            <div>
+                <p class="font-bold">Size:</p>
+                <p>{apartment.size ? `${apartment.size} m²` : 'N/A'}</p>
+            </div>
+            <div>
+                <p class="font-bold">Rooms:</p>
+                <p>{apartment.rooms || 'N/A'}</p>
+            </div>
+        </div>
+
+        <p class="text-sm text-muted-foreground mb-4">{apartment.summary}</p>
+
+        {apartment.amenities.length > 0 && (
+            <div class="mb-4">
+                <h4 class="font-bold mb-2">Amenities:</h4>
+                <div class="flex flex-wrap gap-2">
+                    {apartment.amenities.map(amenity => <Badge variant="secondary">{amenity}</Badge>)}
+                </div>
+            </div>
+        )}
+
+        {apartment.unknowns.length > 0 && (
+            <div>
+                <h4 class="font-bold text-destructive mb-2">Unknowns:</h4>
+                <ul class="list-disc list-inside text-sm text-destructive">
+                    {apartment.unknowns.map(unknown => <li>{unknown}</li>)}
+                </ul>
+            </div>
+        )}
+    </CardContent>
+    <CardFooter>
+        <a href={apartment.link} target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">
+            View Listing
+        </a>
+    </CardFooter>
+</Card>

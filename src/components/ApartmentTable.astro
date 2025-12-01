@@ -1,0 +1,108 @@
+---
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Input } from '@/components/ui/input';
+import apartments from '../data.json';
+---
+
+<div class="mb-4">
+    <Input id="filter-input" type="text" placeholder="Filter by code name..." class="max-w-sm" />
+</div>
+
+<Table id="apartment-table">
+  <TableCaption>A list of available apartments.</TableCaption>
+  <TableHeader>
+    <TableRow>
+      <TableHead>Code Name</TableHead>
+      <TableHead>Title</TableHead>
+      <TableHead data-sort-by="price">Price (PLN) <span class="sort-indicator"></span></TableHead>
+      <TableHead data-sort-by="size">Size (m²) <span class="sort-indicator"></span></TableHead>
+      <TableHead data-sort-by="rooms">Rooms <span class="sort-indicator"></span></TableHead>
+      <TableHead>Link</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody id="apartment-table-body">
+    {apartments.map((apt) => (
+      <TableRow data-code-name={apt.codeName.toLowerCase()}>
+        <TableCell>{apt.codeName}</TableCell>
+        <TableCell>{apt.title}</TableCell>
+        <TableCell>{apt.price}</TableCell>
+        <TableCell>{apt.size}</TableCell>
+        <TableCell>{apt.rooms}</TableCell>
+        <TableCell>
+          <a href={apt.link} target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:underline">
+            View
+          </a>
+        </TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>
+
+<script define:vars={{ initialApartments: apartments }}>
+  document.addEventListener('astro:page-load', () => {
+    const filterInput = document.getElementById('filter-input');
+    const tableBody = document.getElementById('apartment-table-body');
+    const table = document.getElementById('apartment-table');
+
+    // Filtering
+    filterInput.addEventListener('input', (e) => {
+      const filterValue = e.target.value.toLowerCase();
+      const rows = tableBody.querySelectorAll('tr');
+      rows.forEach(row => {
+        const codeName = row.dataset.codeName;
+        if (codeName.includes(filterValue)) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    });
+
+    // Sorting
+    let sortDirection = {};
+    const headers = table.querySelectorAll('th[data-sort-by]');
+    headers.forEach(header => {
+        header.style.cursor = 'pointer';
+        header.addEventListener('click', () => {
+            const sortBy = header.dataset.sortBy;
+            // Reset other indicators
+            headers.forEach(h => {
+                if(h !== header) h.querySelector('.sort-indicator').textContent = '';
+            });
+
+            sortDirection[sortBy] = sortDirection[sortBy] === 'asc' ? 'desc' : 'asc';
+            header.querySelector('.sort-indicator').textContent = sortDirection[sortBy] === 'asc' ? ' ▲' : ' ▼';
+
+            const sortedApartments = [...initialApartments].sort((a, b) => {
+                if (a[sortBy] === null) return 1;
+                if (b[sortBy] === null) return -1;
+                if (sortDirection[sortBy] === 'asc') {
+                    return a[sortBy] - b[sortBy];
+                } else {
+                    return b[sortBy] - a[sortBy];
+                }
+            });
+
+            // Re-render table body
+            tableBody.innerHTML = sortedApartments.map(apt => `
+                <tr data-code-name="${apt.codeName.toLowerCase()}" class="border-b">
+                    <td class="p-4">${apt.codeName}</td>
+                    <td class="p-4">${apt.title}</td>
+                    <td class="p-4">${apt.price}</td>
+                    <td class="p-4">${apt.size}</td>
+                    <td class="p-4">${apt.rooms}</td>
+                    <td class="p-4"><a href="${apt.link}" target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:underline">View</a></td>
+                </tr>
+            `).join('');
+        });
+    });
+  });
+</script>
