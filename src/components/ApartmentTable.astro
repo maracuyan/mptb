@@ -9,11 +9,14 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
-import apartments from '../data.json';
+import type { Apartment } from '../types';
+import apartmentsData from '../data.json';
+
+const apartments: Apartment[] = apartmentsData;
 ---
 
 <div class="mb-4">
-    <Input id="filter-input" type="text" placeholder="Filter by code name..." class="max-w-sm" />
+    <Input id="filter-input" type="text" placeholder="Filter by code name..." className="max-w-sm" />
 </div>
 
 <Table id="apartment-table">
@@ -46,7 +49,7 @@ import apartments from '../data.json';
   </TableBody>
 </Table>
 
-<script define:vars={{ initialApartments: apartments }}>
+<script is:inline define:vars={{ initialApartments: apartments }}>
   document.addEventListener('astro:page-load', () => {
     const filterInput = document.getElementById('filter-input');
     const tableBody = document.getElementById('apartment-table-body');
