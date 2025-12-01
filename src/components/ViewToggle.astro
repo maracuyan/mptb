@@ -1,0 +1,32 @@
+---
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+---
+
+<div id="view-toggle" class="fixed bottom-4 right-4 z-50 bg-card p-3 rounded-lg shadow-lg flex items-center space-x-2">
+  <Label htmlFor="view-switch">Infographic</Label>
+  <Switch id="view-switch" client:load />
+  <Label htmlFor="view-switch">Listing</Label>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const toggle = document.getElementById('view-switch');
+    const infographicView = document.getElementById('infographic-view');
+    const listingView = document.getElementById('listing-view');
+
+    function updateView() {
+      if (toggle.checked) {
+        infographicView.classList.add('hidden');
+        listingView.classList.remove('hidden');
+      } else {
+        infographicView.classList.remove('hidden');
+        listingView.classList.add('hidden');
+      }
+    }
+
+    toggle.addEventListener('change', updateView);
+    // Set initial view
+    updateView();
+  });
+</script>

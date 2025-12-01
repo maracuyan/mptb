@@ -1,0 +1,58 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import ViewToggle from '../components/ViewToggle.astro';
+import ApartmentCard from '../components/ApartmentCard.astro';
+import ApartmentMap from '../components/ApartmentMap.astro';
+import ApartmentTable from '../components/ApartmentTable.astro';
+import AnalyticsSummary from '../components/AnalyticsSummary.astro';
+import apartments from '../data.json';
+
+const groupedApartments = apartments.reduce((acc, apt) => {
+  if (!acc[apt.category]) {
+    acc[apt.category] = [];
+  }
+  acc[apt.category].push(apt);
+  return acc;
+}, {});
+
+const categoryOrder = ["WINNER", "BEST_VALUE", "BUDGET", "SOLID_AVERAGE", "REJECTED"];
+const categoryTitles = {
+  WINNER: "🏆 ZWYCIĘZCA RANKINGU (Jakość/Standard)",
+  BEST_VALUE: "💰 NAJLEPSZY STOSUNEK CENY DO JAKOŚCI",
+  BUDGET: "📉 OPCJA BUDŻETOWA (Duży metraż, niska cena)",
+  SOLID_AVERAGE: "⚖️ POZOSTAŁE OFERTY (Solidne, ale gorsze niż powyższe)",
+  REJECTED: "🔴 ODRZUCONE / PROBLEMATYCZNE"
+};
+---
+
+<MainLayout>
+  <div class="container mx-auto p-4 md:p-8">
+    <h1 class="text-4xl font-bold mb-4 text-center">Apartment Rankings</h1>
+    <p class="text-center text-muted-foreground mb-8">An interactive infographic for analyzing apartment listings.</p>
+
+    <div class="mb-12">
+        <AnalyticsSummary />
+    </div>
+
+    <div id="infographic-view">
+      <div class="mb-12">
+        <ApartmentMap />
+      </div>
+      {categoryOrder.map(category => (
+        <div class="mb-12">
+          <h2 class="text-2xl font-bold mb-4 border-b pb-2">{categoryTitles[category]}</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {groupedApartments[category]?.map(apt => (
+              <ApartmentCard apartment={apt} id={`apartment-${apt.id}`} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div id="listing-view" class="hidden">
+      <ApartmentTable />
+    </div>
+  </div>
+  <ViewToggle />
+</MainLayout>

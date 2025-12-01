@@ -1,0 +1,41 @@
+---
+import apartments from '../data.json';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+const validApartments = apartments.filter(apt => apt.price && apt.size);
+const totalCost = validApartments.reduce((sum, apt) => sum + apt.price, 0);
+const totalSize = validApartments.reduce((sum, apt) => sum + apt.size, 0);
+const averagePricePerSqm = totalCost / totalSize;
+
+const amenitiesCount = apartments.reduce((acc, apt) => {
+    apt.amenities.forEach(amenity => {
+        acc[amenity] = (acc[amenity] || 0) + 1;
+    });
+    return acc;
+}, {});
+const sortedAmenities = Object.entries(amenitiesCount).sort((a, b) => b[1] - a[1]);
+---
+
+<Card>
+    <CardHeader>
+        <CardTitle>Analytical Summary</CardTitle>
+    </CardHeader>
+    <CardContent>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <h3 class="font-bold text-lg mb-2">Key Metrics</h3>
+                <p><strong>Average Price:</strong> {(totalCost / validApartments.length).toFixed(2)} PLN</p>
+                <p><strong>Average Size:</strong> {(totalSize / validApartments.length).toFixed(2)} m²</p>
+                <p><strong>Average Price/m²:</strong> {averagePricePerSqm.toFixed(2)} PLN</p>
+            </div>
+            <div>
+                <h3 class="font-bold text-lg mb-2">Most Common Amenities</h3>
+                <ul>
+                    {sortedAmenities.slice(0, 5).map(([amenity, count]) => (
+                        <li>{amenity}: {count} listings</li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+    </CardContent>
+</Card>
