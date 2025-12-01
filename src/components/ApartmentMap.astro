@@ -1,6 +1,8 @@
 ---
-import apartments from '../data.json';
+import type { Apartment } from '../types';
+import apartmentsData from '../data.json';
 
+const apartments: Apartment[] = apartmentsData;
 const apartmentsWithLocations = apartments.filter(apt => apt.location);
 ---
 
@@ -8,7 +10,7 @@ const apartmentsWithLocations = apartments.filter(apt => apt.location);
 <div id="map" class="h-96 w-full rounded-lg shadow-lg z-0"></div>
 
 <script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script define:vars={{ apartments: apartmentsWithLocations }}>
+<script is:inline define:vars={{ apartments: apartmentsWithLocations }}>
   document.addEventListener('astro:page-load', () => {
     // Check if the map has already been initialized
     if (document.getElementById('map')._leaflet_id) {

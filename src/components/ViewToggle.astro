@@ -11,17 +11,21 @@ import { Label } from '@/components/ui/label';
 
 <script>
   document.addEventListener('astro:page-load', () => {
-    const toggle = document.getElementById('view-switch');
+    const toggle = document.getElementById('view-switch') as HTMLInputElement | null;
     const infographicView = document.getElementById('infographic-view');
     const listingView = document.getElementById('listing-view');
 
+    if (!toggle || !infographicView || !listingView) {
+      return;
+    }
+
     function updateView() {
-      if (toggle.checked) {
-        infographicView.classList.add('hidden');
-        listingView.classList.remove('hidden');
+      if (toggle?.checked) {
+        infographicView!.classList.add('hidden');
+        listingView!.classList.remove('hidden');
       } else {
-        infographicView.classList.remove('hidden');
-        listingView.classList.add('hidden');
+        infographicView!.classList.remove('hidden');
+        listingView!.classList.add('hidden');
       }
     }
 
